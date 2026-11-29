@@ -1505,7 +1505,7 @@ function renderSchedule() {
       '🔒 ខែនេះបានបញ្ចប់ហើយ និងត្រូវបានចាក់សោ — ចុច "🔓 កែប្រែខែនេះ" ខាងលើដើម្បីអនុញ្ញាតឲ្យកែ</div>';
   }
   html += '<div style="overflow-x:auto;"><table class="sched"><thead><tr>' +
-    '<th style="text-align:left;">កាលបរិច្ឆេទ</th>' + headerCells +
+    '<th style="text-align:left;white-space:nowrap;">កាលបរិច្ឆេទ <button type="button" class="no-print" onclick="openBulkAdd()" title="ថែមគ្រូពេទ្យ រាល់ថ្ងៃ / សៅរ៍-អាទិត្យ / ថ្ងៃដែលរើស" style="margin-left:4px;width:26px;height:26px;padding:0;border:none;border-radius:50%;background:#2f6fed;color:#fff;font-size:20px;line-height:26px;font-weight:700;cursor:pointer;vertical-align:middle;">+</button></th>' + headerCells +
     '</tr></thead><tbody>';
 
   for (var d = 1; d <= nDays; d++) {
