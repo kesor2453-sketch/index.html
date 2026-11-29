@@ -1762,7 +1762,12 @@ function toggleRoomEdit() {
 window.toggleRoomEdit = toggleRoomEdit;
 var KM_NUM = ['០','១','២','៣','៤','៥','៦','៧','៨','៩'];
 function kmNum(n) { return String(n).split('').map(function (d) { return KM_NUM[+d]; }).join(''); }
-function followOn(ym) { return !(STATE.followMonths && STATE.followMonths[ym] === false); }
+function followOn(ym) { // ខែដែលមិនទាន់កំណត់ → យកតាមខែមុនដែលបានកំណត់ចុងក្រោយ (លំនាំដើម មាន)
+  var fm = STATE.followMonths || {};
+  if (fm[ym] === true || fm[ym] === false) return fm[ym];
+  var prev = Object.keys(fm).filter(function (k) { return k < ym; }).sort().pop();
+  return prev ? fm[prev] !== false : true;
+}
 function toggleFollowMonth() {
   if (!requireOwner()) return;
   var ym = currentScheduleMonthKey();
