@@ -273,6 +273,7 @@
           <button type="button" class="today-btn" id="printScheduleBtn" onclick="printSchedule()">🖨️ ព្រីនកាលវិភាគ</button>
           <button type="button" class="today-btn admin-only" id="timeModeBtn" onclick="toggleTimeMode()" title="ចុច ⏰ រួចចុចលើឈ្មោះគ្រូពេទ្យ ដើម្បីដាក់ម៉ោងធ្វើការ">⏰</button>
           <span id="colTools" class="no-print"><button type="button" class="today-btn" onclick="addColumn()" title="បន្ថែមជួរឈរ">+</button> <button type="button" class="today-btn" onclick="toggleHeaderEditMode()" title="កែ/បញ្ចប់កែឈ្មោះជួរឈរ">✎</button></span>
+          <button type="button" class="today-btn admin-only no-print" id="addMonthBtn" onclick="toggleAddsMonth()" title="បើក/បិទការថែមគ្រូពេទ្យ សម្រាប់ខែនេះ">➕ ខែនេះ៖ មាន</button>
           <button type="button" class="today-btn no-print" id="bulkAddBtn" onclick="toggleAddMode()" title="ថែមគ្រូពេទ្យបន្តក្នុងប្រអប់ — បង្ហាញប៊ូតុង + ក្នុងប្រអប់នីមួយៗ">➕ ថែមគ្រូពេទ្យ</button>
           <span class="no-print" style="white-space:nowrap;"><button type="button" class="today-btn admin-only" id="roomMonthBtn" onclick="toggleRoomsMonth()" title="បើក/បិទបន្ទប់ សម្រាប់ខែនេះ">🚪 ខែនេះ៖ មានបន្ទប់</button> <span id="roomSortCtl"><button type="button" class="today-btn" id="rsAlpha" onclick="setRoomSort('alpha')" title="តម្រៀបតាមអក្សរ A-Z">A-Z</button> <button type="button" class="today-btn" id="rsRoom" onclick="setRoomSort('room')" title="តម្រៀបតាមបន្ទប់ 1 2 3">បន្ទប់១ បន្ទប់២ បន្ទប់៣</button></span></span>
           <button type="button" class="today-btn no-print" id="imgBtn" onclick="downloadScheduleImage()" title="ទាញកាលវិភាគជារូបភាព (PNG) ដើម្បីផ្ញើ Telegram">🖼 រូបភាព</button>
@@ -454,6 +455,7 @@ var STATE = {
   columnsTemplate: null, // the "current standard" column set — seeds any month not yet visited
   doctorPhones: [], // [{id,name,phone}] — a single shared phone directory, not tied to any month
   addRules: [], // ក្បួនថែមគ្រូពេទ្យ (ចងចាំសម្រាប់ខែបន្ទាប់)
+  addMonths: {}, // { 'YYYY-MM': false } — ខែដែលបិទការថែមគ្រូពេទ្យ
   roomMonths: {}, // { 'YYYY-MM': true/false } — បើក/បិទបន្ទប់តាមខែ
   unlockedMonths: {}, // { 'YYYY-MM': true } — past months explicitly unlocked for schedule editing
   rates: RATES,
@@ -859,7 +861,7 @@ function persistRemoteState() {
   setDoc(scheduleDocRef, {
     doctors: STATE.doctors, scheduleAll: STATE.scheduleAll, columnsByMonth: STATE.columnsByMonth,
     columnsTemplate: STATE.columnsTemplate, doctorPhones: STATE.doctorPhones,
-    unlockedMonths: STATE.unlockedMonths, roomMonths: STATE.roomMonths, addRules: STATE.addRules
+    unlockedMonths: STATE.unlockedMonths, roomMonths: STATE.roomMonths, addRules: STATE.addRules, addMonths: STATE.addMonths
   }).catch(function (err) {
     showToast('⚠ មិនអាចផ្ញើទៅ Firestore បានទេ៖ ' + err.message);
   });
@@ -871,7 +873,7 @@ var firstSnapshotHandled = false;
 function currentBackupObject() {
   return { savedAt: new Date().toISOString(), doctors: STATE.doctors, scheduleAll: STATE.scheduleAll,
     columnsByMonth: STATE.columnsByMonth, columnsTemplate: STATE.columnsTemplate,
-    doctorPhones: STATE.doctorPhones, unlockedMonths: STATE.unlockedMonths, roomMonths: STATE.roomMonths, addRules: STATE.addRules };
+    doctorPhones: STATE.doctorPhones, unlockedMonths: STATE.unlockedMonths, roomMonths: STATE.roomMonths, addRules: STATE.addRules, addMonths: STATE.addMonths };
 }
 function saveLocalSafetyCopy() {
   try {
@@ -1183,7 +1185,7 @@ function importBackup(input) {
         STATE.doctors = d.doctors || []; STATE.scheduleAll = d.scheduleAll;
         STATE.columnsByMonth = d.columnsByMonth || {};
         STATE.columnsTemplate = d.columnsTemplate && d.columnsTemplate.length ? d.columnsTemplate : JSON.parse(JSON.stringify(DEFAULT_COLUMNS));
-        STATE.doctorPhones = d.doctorPhones || []; STATE.unlockedMonths = d.unlockedMonths || {}; STATE.roomMonths = d.roomMonths || {}; STATE.addRules = d.addRules || [];
+        STATE.doctorPhones = d.doctorPhones || []; STATE.unlockedMonths = d.unlockedMonths || {}; STATE.roomMonths = d.roomMonths || {}; STATE.addRules = d.addRules || []; STATE.addMonths = d.addMonths || {};
         dataLoaded = true;
         persistRemoteState(); renderSchedule(); renderDoctors();
         showToast('ដាក់ទិន្នន័យចូលវិញរួចរាល់ ✓');
@@ -1257,6 +1259,7 @@ document.addEventListener('DOMContentLoaded', function () {
       STATE.unlockedMonths = data.unlockedMonths || {};
       STATE.roomMonths = data.roomMonths || {};
       STATE.addRules = data.addRules || [];
+      STATE.addMonths = data.addMonths || {};
       var didMigrate = migrateOldDefaultLabels();
       var didReorder = enforceMiscLastAllMonths();
       enforceMiscLast(STATE.columnsTemplate);
@@ -1577,6 +1580,7 @@ function renderSchedule() {
 
   updateRoomSortButtons();
   updateRoomMonthUi();
+  updateAddMonthUi();
   bindCellClicks();
 }
 
@@ -1988,7 +1992,7 @@ function roomBadge(room, pinned) {
 }
 function renderSlotCell(dateStr, field, value, room) {
   var segs = cellSegments(value);
-  var plus = (addMode && value && !roomViewOn() && canEditMonth(dateStr.slice(0, 7))) ? addNextBtnHtml() : '';
+  var plus = (addMode && addsOn(dateStr.slice(0, 7)) && value && !roomViewOn() && canEditMonth(dateStr.slice(0, 7))) ? addNextBtnHtml() : '';
   if (segs.length > 1) {
     var pills = segs.map(function (sg) {
       return '<div style="' + styleFor(sg) + 'border-radius:6px;padding:2px 6px;margin:1px 0;text-align:center;">' + escapeHtml(sg) + '</div>';
@@ -2701,7 +2705,7 @@ function appendDoctorToMonth(primary, name, time, wd, ym, onlyDate) {
 function applyAddRulesToCurrentMonth() {
   var ym = currentScheduleMonthKey();
   var rules = STATE.addRules || [];
-  if (!rules.length || !dataLoaded || !canEditMonth(ym) || scheduleMonthLocked() || isPastMonthKey(ym)) return false;
+  if (!rules.length || !dataLoaded || !addsOn(ym) || !canEditMonth(ym) || scheduleMonthLocked() || isPastMonthKey(ym)) return false;
   var changed = false;
   rules.forEach(function (r) {
     if (!r.primary) return;
@@ -2713,16 +2717,41 @@ function applyAddRulesToCurrentMonth() {
   if (changed) { purgeFutureLogs(); persistRemoteState(); scheduleBackup(); }
   return changed;
 }
+function addsOn(ym) { return !(STATE.addMonths && STATE.addMonths[ym] === false); }
+function toggleAddsMonth() {
+  if (!requireOwner()) return;
+  var ym = currentScheduleMonthKey();
+  STATE.addMonths = STATE.addMonths || {};
+  STATE.addMonths[ym] = !addsOn(ym);
+  if (!STATE.addMonths[ym]) addMode = false;
+  persistRemoteState(); scheduleBackup(); renderSchedule();
+  showToast(STATE.addMonths[ym] ? '➕ ខែនេះមានការថែមគ្រូពេទ្យ ✓' : '➕ ខែនេះគ្មានការថែមគ្រូពេទ្យ ✓');
+}
+window.toggleAddsMonth = toggleAddsMonth;
+function updateAddMonthUi() {
+  var on = addsOn(currentScheduleMonthKey());
+  var mb = document.getElementById('addMonthBtn');
+  if (mb) { mb.textContent = on ? '➕ ខែនេះ៖ មាន' : '➕ ខែនេះ៖ គ្មាន'; mb.style.background = on ? '' : '#fde2e2'; }
+  var b = document.getElementById('bulkAddBtn');
+  if (b) b.style.display = on ? '' : 'none';
+}
 var addMode = false;
 function toggleAddMode() {
+  if (!addsOn(currentScheduleMonthKey())) { showToast('➕ ខែនេះមិនមានការថែមគ្រូពេទ្យទេ'); return; }
   if (!addMode && !requireEdit()) return;
   addMode = !addMode;
+  if (addMode && roomViewOn()) { roomSortMode = 'alpha'; try { localStorage.setItem(ROOM_SORT_KEY, 'alpha'); } catch (e) {} } // ទិដ្ឋភាពបន្ទប់ជាទិដ្ឋភាពមើលតែប៉ុណ្ណោះ → ប្តូរទៅ A-Z
   var b = document.getElementById('bulkAddBtn');
   if (b) { b.style.background = addMode ? 'var(--brand)' : ''; b.style.color = addMode ? '#fff' : ''; b.textContent = addMode ? '➕ ចុច + ក្នុងប្រអប់' : '➕ ថែមគ្រូពេទ្យ'; }
   if (addMode) showToast('➕ ចុចប៊ូតុង + ក្នុងប្រអប់គ្រូពេទ្យ ដើម្បីថែមគ្រូពេទ្យបន្ត');
   renderSchedule();
 }
 window.toggleAddMode = toggleAddMode;
+function exitAddMode() {
+  addMode = false;
+  var b = document.getElementById('bulkAddBtn');
+  if (b) { b.style.background = ''; b.style.color = ''; b.textContent = '➕ ថែមគ្រូពេទ្យ'; }
+}
 function addNextBtnHtml() {
   return '<span class="add-next-btn no-print" title="ថែមគ្រូពេទ្យបន្តក្នុងប្រអប់នេះ" style="flex:none;display:inline-block;margin-left:6px;width:22px;height:22px;line-height:21px;text-align:center;border-radius:50%;background:#2f6fed;color:#fff;font-weight:700;font-size:17px;cursor:pointer;">+</span>';
 }
@@ -2783,15 +2812,16 @@ function openAddNext(date, value) {
   ov.querySelectorAll('button[data-del]').forEach(function (b) {
     b.addEventListener('click', function () {
       STATE.addRules = (STATE.addRules || []).filter(function (r) { return r.id !== b.dataset.del; });
-      persistRemoteState(); closeCellMenu(); showToast('លុបក្បួនរួចរាល់ ✓ (ដែលដាក់រួចនៅដដែល)');
+      persistRemoteState(); closeCellMenu(); exitAddMode(); renderSchedule(); showToast('លុបក្បួនរួចរាល់ ✓ (ដែលដាក់រួចនៅដដែល)');
     });
   });
-  document.getElementById('baX').addEventListener('click', closeCellMenu);
+  document.getElementById('baX').addEventListener('click', function () { closeCellMenu(); exitAddMode(); renderSchedule(); });
+  ov.addEventListener('mousedown', function (e) { if (e.target === ov) { closeCellMenu(); exitAddMode(); renderSchedule(); } });
   document.getElementById('baGo').addEventListener('click', function () {
     var name = document.getElementById('baDoc').value;
     var t = document.getElementById('baTime').value.trim();
     if (t && !parseTimeRange1(t)) { showToast('⚠ ម៉ោងមិនត្រឹមត្រូវ — ឧ. 19pm-22pm'); return; }
-    closeCellMenu();
+    closeCellMenu(); exitAddMode();
     var res;
     if (wd === null) res = appendDoctorToMonth(primary, name, t, null, ym, date);
     else {
