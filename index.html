@@ -82,7 +82,7 @@
   table.sched thead th.group-spv{color:var(--spv);}
   table.sched th.grp-start, table.sched td.grp-start{border-left:10px solid #dfe8f6;box-shadow:inset 1px 0 0 #8fa3c4;}
   /* ស៊ុមតារាងឲ្យស្អាត */
-  #scheduleWrap > div:not(.sched-note){border:1.5px solid #b9c6dc;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(30,60,120,.07);}
+  #scheduleWrap > div{border:1.5px solid #b9c6dc;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(30,60,120,.07);}
   table.sched{border-collapse:separate;border-spacing:0;}
   table.sched thead th{
     background:linear-gradient(#f3f7ff,#e6eefc);color:#2a4a8a;font-size:13.5px;font-weight:700;
@@ -216,7 +216,7 @@
     .no-print{ display:none !important; }
     #panel-schedule > .card:nth-of-type(2){ display:none !important; } /* phone list not printed */
     .card{ box-shadow:none !important; padding:0 !important; margin:0 !important; border-radius:0 !important; }
-    #scheduleWrap > div:not(.sched-note){ overflow: visible !important; }
+    #scheduleWrap > div{ overflow: visible !important; }
     table.sched thead th{ position:static !important; }
     .col-add, .col-move, .col-del{ display:none !important; }
     /* ព្រីនឲ្យចូលតែ ១ ទំព័រ */
@@ -225,7 +225,7 @@
     .month-nav{ margin:0 0 2px !important; padding:0 !important; }
     .month-nav button, .month-nav .today-btn, .legend{ display:none !important; }
     .month-nav .month-label{ font-size:13px !important; }
-    #scheduleWrap > div:not(.sched-note){ border-radius:0 !important; box-shadow:none !important; border-width:1px !important; }
+    #scheduleWrap > div{ border-radius:0 !important; box-shadow:none !important; border-width:1px !important; }
     table.sched{ width:100% !important; font-size:9.5px !important; page-break-inside:avoid; break-inside:avoid; }
     table.sched thead th{ padding:2px 3px !important; font-size:9.5px !important; }
     table.sched tbody td{ padding:0 2px !important; height:auto !important; line-height:1.15 !important; }
@@ -238,8 +238,7 @@
     col.datecol{ width:74px; }
     .cell-slot{ white-space:nowrap !important; }
     .cell-slot > span:first-child, .cell-slot > div:first-child{ flex:1 1 auto !important; }
-    .room-badge{ padding:0 !important; margin-left:4px !important; font-size:8.5px !important; width:4.8em !important; min-width:4.8em !important; text-align:center !important; box-sizing:border-box !important; }
-    .sched-note{ display:none !important; }
+    .room-badge{ padding:0 !important; margin-left:4px !important; font-size:8.5px !important; width:44px !important; min-width:44px !important; text-align:center !important; box-sizing:border-box !important; }
     tr{ page-break-inside:avoid; }
     table.sched tbody tr.today, table.sched tbody tr.today td{ background:transparent !important; box-shadow:none !important; font-weight:inherit !important; }
     table.sched tbody tr.today td.date-cell{ background:#f7f9fd !important; font-weight:700 !important; }
@@ -901,11 +900,11 @@ function loadH2C(cb) {
   document.head.appendChild(sc);
 }
 function downloadScheduleImage() {
-  if (!document.querySelector('#scheduleWrap > div:not(.sched-note)')) { showToast('មិនទាន់មានកាលវិភាគ'); return; }
+  if (!document.querySelector('#scheduleWrap > div')) { showToast('មិនទាន់មានកាលវិភាគ'); return; }
   askOrientation('🖼 រូបភាពកាលវិភាគ — បញ្ឈរ ឬ ផ្តេក', makeScheduleImage);
 }
 function makeScheduleImage(orient) {
-  var box = document.querySelector('#scheduleWrap > div:not(.sched-note)');
+  var box = document.querySelector('#scheduleWrap > div');
   if (!box) { showToast('មិនទាន់មានកាលវិភាគ'); return; }
   showToast('កំពុងបង្កើតរូបភាព...');
   loadH2C(function () {
@@ -1507,7 +1506,7 @@ function renderSchedule() {
 
   var html = '';
   if (locked) {
-    html += '<div class="sched-note" style="background:var(--off-bg);color:#a52323;border-radius:10px;padding:9px 13px;font-size:12.5px;margin-bottom:12px;font-weight:600;">' +
+    html += '<div style="background:var(--off-bg);color:#a52323;border-radius:10px;padding:9px 13px;font-size:12.5px;margin-bottom:12px;font-weight:600;">' +
       '🔒 ខែនេះបានបញ្ចប់ហើយ និងត្រូវបានចាក់សោ — ចុច "🔓 កែប្រែខែនេះ" ខាងលើដើម្បីអនុញ្ញាតឲ្យកែ</div>';
   }
   html += '<div style="overflow-x:auto;"><table class="sched"><colgroup><col class="datecol">' + cols.map(function () { return '<col class="namecol">'; }).join('') + '</colgroup><thead><tr>' +
@@ -3191,41 +3190,24 @@ function measurePrintNameWidth() {
   var st = document.createElement('style');
   st.textContent = 'body.pm .cell-slot{ width:max-content !important; display:inline-flex !important; white-space:nowrap !important; min-height:0 !important; padding:1px 2px !important; font-size:9.5px !important; line-height:1.15 !important; border:none !important; }' +
     'body.pm .cell-slot > span:first-child, body.pm .cell-slot > div:first-child{ flex:none !important; }' +
-    'body.pm .room-badge{ padding:0 !important; margin-left:4px !important; font-size:8.5px !important; width:4.8em !important; min-width:4.8em !important; text-align:center !important; box-sizing:border-box !important; }';
+    'body.pm .room-badge{ padding:0 !important; margin-left:4px !important; font-size:8.5px !important; width:44px !important; min-width:44px !important; text-align:center !important; box-sizing:border-box !important; }';
   document.head.appendChild(st); document.body.classList.add('pm');
   var mx = 0;
   document.querySelectorAll('table.sched tbody .cell-slot').forEach(function (c) { mx = Math.max(mx, c.getBoundingClientRect().width); });
   document.body.classList.remove('pm'); st.remove();
-  return mx ? Math.ceil(mx + 4 + 8) : 0; // ទទឹងនៅ font 9.5px (+ padding td + ដែនព្រំ)
+  return mx ? Math.ceil(mx + 4 + 8) : 0; // + padding td + ដែនព្រំ
 }
 function printSchedule() {
   askOrientation('🖨️ ព្រីនកាលវិភាគ — ទិសដៅក្រដាស', function (o) {
     var st = document.getElementById('pageOrient');
     if (!st) { st = document.createElement('style'); st.id = 'pageOrient'; document.head.appendChild(st); }
-    var W9 = measurePrintNameWidth();
+    var W = measurePrintNameWidth();
     var N = document.querySelectorAll('table.sched col.namecol').length || 5;
-    var rows = document.querySelectorAll('table.sched tbody tr').length || 31;
-    var MARG = 0.28 * 96; // 0.28 inch គ្រប់គ្រុង
-    var pageW = (o === 'landscape' ? 297 : 210) / 25.4 * 96, pageH = (o === 'landscape' ? 210 : 297) / 25.4 * 96;
-    var availW = pageW - 2 * MARG, availH = pageH - 2 * MARG - 3;
-    var f = 9.5, tune = '';
-    if (W9 > 0) {
-      var fw = 9.5 * availW / (74 + N * W9);              // ពង្រីកតាមទទឹង
-      var labelH = 22;                                      // ចំណងជើងខែ
-      // កម្ពស់ជួរ = (កម្ពស់ទំព័រ - ចំណងជើង - ក្បាលតារាង) / ចំនួនថ្ងៃ
-      var rowH = (availH - labelH - fw * 2.6 - rows * 1.3 - 6) / rows;
-      f = Math.max(7, Math.min(fw, rowH * 0.62, 26));
-      var rowH2 = Math.floor((availH - labelH - f * 2.6 - rows * 1.3 - 6) / rows);
-      var dateW = Math.round(74 * f / 9.5);
-      tune = '@media print{ table.sched{ width:100% !important; height:' + Math.floor(availH - labelH - 4) + 'px !important; margin:0 !important; font-size:' + f.toFixed(2) + 'px !important; }' +
-        ' table.sched thead th{ font-size:' + f.toFixed(2) + 'px !important; padding:' + Math.round(f * 0.25) + 'px 3px !important; }' +
-        ' .cell-slot, table.sched tbody td.date-cell{ font-size:' + f.toFixed(2) + 'px !important; }' +
-        ' table.sched tbody td{ height:' + rowH2 + 'px !important; }' +
-        ' td.date-cell .dow{ font-size:' + (f * 0.85).toFixed(2) + 'px !important; }' +
-        ' col.datecol{ width:' + dateW + 'px !important; }' +
-        ' .month-nav .month-label{ font-size:' + Math.min(16, Math.max(12, f)).toFixed(1) + 'px !important; } }';
-    }
-    st.textContent = '@page{ size: A4 ' + o + '; margin: 0.28in; } ' + tune;
+    var avail = o === 'landscape' ? 1062 : 733;
+    var total = 74 + N * W;
+    var tune = '';
+    if (W > 0 && total < avail) tune = '@media print{ table.sched{ width:' + total + 'px !important; margin:0 auto !important; } col.namecol{ width:' + W + 'px !important; } }';
+    st.textContent = '@page{ size: A4 ' + o + '; margin: 8mm; } ' + tune;
     setTimeout(function () { window.print(); }, 150);
   });
 }
