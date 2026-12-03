@@ -82,7 +82,7 @@
   table.sched thead th.group-spv{color:var(--spv);}
   table.sched th.grp-start, table.sched td.grp-start{border-left:10px solid #dfe8f6;box-shadow:inset 1px 0 0 #8fa3c4;}
   /* ស៊ុមតារាងឲ្យស្អាត */
-  #scheduleWrap > div{border:1.5px solid #b9c6dc;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(30,60,120,.07);}
+  #scheduleWrap > div:not(.sched-note){border:1.5px solid #b9c6dc;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(30,60,120,.07);}
   table.sched{border-collapse:separate;border-spacing:0;}
   table.sched thead th{
     background:linear-gradient(#f3f7ff,#e6eefc);color:#2a4a8a;font-size:13.5px;font-weight:700;
@@ -216,7 +216,7 @@
     .no-print{ display:none !important; }
     #panel-schedule > .card:nth-of-type(2){ display:none !important; } /* phone list not printed */
     .card{ box-shadow:none !important; padding:0 !important; margin:0 !important; border-radius:0 !important; }
-    #scheduleWrap > div{ overflow: visible !important; }
+    #scheduleWrap > div:not(.sched-note){ overflow: visible !important; }
     table.sched thead th{ position:static !important; }
     .col-add, .col-move, .col-del{ display:none !important; }
     /* ព្រីនឲ្យចូលតែ ១ ទំព័រ */
@@ -225,7 +225,7 @@
     .month-nav{ margin:0 0 2px !important; padding:0 !important; }
     .month-nav button, .month-nav .today-btn, .legend{ display:none !important; }
     .month-nav .month-label{ font-size:13px !important; }
-    #scheduleWrap > div{ border-radius:0 !important; box-shadow:none !important; border-width:1px !important; }
+    #scheduleWrap > div:not(.sched-note){ border-radius:0 !important; box-shadow:none !important; border-width:1px !important; }
     table.sched{ width:100% !important; font-size:9.5px !important; page-break-inside:avoid; break-inside:avoid; }
     table.sched thead th{ padding:2px 3px !important; font-size:9.5px !important; }
     table.sched tbody td{ padding:0 2px !important; height:auto !important; line-height:1.15 !important; }
@@ -238,7 +238,8 @@
     col.datecol{ width:74px; }
     .cell-slot{ white-space:nowrap !important; }
     .cell-slot > span:first-child, .cell-slot > div:first-child{ flex:1 1 auto !important; }
-    .room-badge{ padding:0 !important; margin-left:4px !important; font-size:8.5px !important; width:44px !important; min-width:44px !important; text-align:center !important; box-sizing:border-box !important; }
+    .room-badge{ padding:0 !important; margin-left:4px !important; font-size:8.5px !important; width:4.8em !important; min-width:4.8em !important; text-align:center !important; box-sizing:border-box !important; }
+    .sched-note{ display:none !important; }
     tr{ page-break-inside:avoid; }
     table.sched tbody tr.today, table.sched tbody tr.today td{ background:transparent !important; box-shadow:none !important; font-weight:inherit !important; }
     table.sched tbody tr.today td.date-cell{ background:#f7f9fd !important; font-weight:700 !important; }
@@ -282,6 +283,7 @@
           <button type="button" class="today-btn admin-only no-print" id="followMonthBtn" onclick="toggleFollowMonth()" title="បើក/បិទ ➕ គ្រូពេទ្យបន្តក្នុងប្រអប់ សម្រាប់ខែនេះ">➕ គ្រូពេទ្យបន្ត៖ មាន</button>
           <span class="no-print" style="white-space:nowrap;"><button type="button" class="today-btn admin-only" id="roomMonthBtn" onclick="toggleRoomsMonth()" title="បើក/បិទបន្ទប់ សម្រាប់ខែនេះ">🚪 ខែនេះ៖ មានបន្ទប់</button> <span id="roomSortCtl"><button type="button" class="today-btn" id="rsAlpha" onclick="setRoomSort('alpha')" title="តម្រៀបតាមអក្សរ A-Z">A-Z</button> <button type="button" class="today-btn" id="rsRoom" onclick="setRoomSort('room')" title="តម្រៀបតាមបន្ទប់ 1 2 3">បន្ទប់១ បន្ទប់២ បន្ទប់៣</button></span></span>
           <button type="button" class="today-btn no-print" id="imgBtn" onclick="downloadScheduleImage()" title="ទាញកាលវិភាគជារូបភាព (PNG) ដើម្បីផ្ញើ Telegram">🖼 រូបភាព</button>
+          <button type="button" class="today-btn no-print admin-only" onclick="restoreDecember2026()" title="បំពេញខែ ១២ ឡើងវិញពីរូបថត">♻ ស្តារខែ ១២</button>
           <button type="button" class="today-btn no-print admin-only" onclick="exportBackup()" title="ទាញកាលវិភាគជា Sheet (.xlsx) — បើកក្នុង Google Sheets បាន">⬇ Backup</button>
           <label class="today-btn no-print admin-only" style="cursor:pointer;" title="ដាក់ទិន្នន័យពីឯកសារ Sheet (.xlsx) ចូលវិញ">⬆ Restore<input type="file" accept=".xlsx,.json,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none" onchange="importBackup(this)"></label>
         </div>
@@ -900,11 +902,11 @@ function loadH2C(cb) {
   document.head.appendChild(sc);
 }
 function downloadScheduleImage() {
-  if (!document.querySelector('#scheduleWrap > div')) { showToast('មិនទាន់មានកាលវិភាគ'); return; }
+  if (!document.querySelector('#scheduleWrap > div:not(.sched-note)')) { showToast('មិនទាន់មានកាលវិភាគ'); return; }
   askOrientation('🖼 រូបភាពកាលវិភាគ — បញ្ឈរ ឬ ផ្តេក', makeScheduleImage);
 }
 function makeScheduleImage(orient) {
-  var box = document.querySelector('#scheduleWrap > div');
+  var box = document.querySelector('#scheduleWrap > div:not(.sched-note)');
   if (!box) { showToast('មិនទាន់មានកាលវិភាគ'); return; }
   showToast('កំពុងបង្កើតរូបភាព...');
   loadH2C(function () {
@@ -1207,6 +1209,41 @@ function importBackup(input) {
   if (isJson) rd.readAsText(f); else rd.readAsArrayBuffer(f);
 }
 window.exportBackup = exportBackup; window.importBackup = importBackup;
+
+// ស្តារកាលវិភាគខែ ១២ ឆ្នាំ 2026 ពីរូបថតក្រដាសព្រីន — បំពេញតែប្រអប់ដែលទទេ មិនជាន់ទិន្នន័យដែលមានស្រាប់
+var DEC2026_DATA = [["Dr.KHEAN Dalin", "Dr.Nann Vanna", "", "Dr.Nann Vanna", "Dr.Phalla Daline"], ["Dr.Nann Vanna", "Dr.Phalla Daline", "", "Dr.Nann Vanna", "Dr.Phalla Daline"], ["Dr.Ben Linda", "Dr.Phalla Daline", "", "Dr.KHEAN Dalin", "Dr.Nann Vanna"], ["Dr.KHEAN Dalin", "Dr.Phalla Daline", "", "Dr.Ben Linda", "Dr.Phalla Daline"], ["Dr.Ben Linda", "Dr.KHEAN Dalin", "Dr.Phalla Daline", "Dr.Ben Linda", "Dr.Phalla Daline"], ["Dr.KHEAN Dalin", "Dr.Khim Piseth", "Dr.Nann Vanna", "Dr.Khim Piseth", "Dr.Nann Vanna"], ["Dr.Ben Linda", "Dr.KHEAN Dalin", "Dr.Nann Vanna", "Dr.KHEAN Dalin", "Dr.Nann Vanna"], ["Dr.KHEAN Dalin", "Dr.Phalla Daline", "", "Dr.KHEAN Dalin", "Dr.Phalla Daline"], ["Dr.Ben Linda", "Dr.KHEAN Dalin", "", "Dr.Ben Linda", "Dr.Khim Piseth"], ["Dr.KHEAN Dalin", "Dr.Phalla Daline", "", "Dr.KHEAN Dalin", "Dr.Phalla Daline"], ["Dr.KHEAN Dalin", "Dr.Nann Vanna", "", "Dr.Ben Linda", "Dr.Nann Vanna"], ["Dr.Ben Linda", "Dr.Nann Vanna", "Dr.Ka Seyla(16pm-19pm)", "Dr.Ben Linda", "Dr.Nann Vanna"], ["Dr.Ben Linda", "Dr.Khim Piseth", "Dr.Ka Seyla(8am-11am)", "Dr.Ben Linda", "Dr.Khim Piseth"], ["Dr.Ben Linda", "Dr.KHEAN Dalin", "Dr.Phalla Daline", "Dr.Nann Vanna", "Dr.Phalla Daline"], ["Dr.KHEAN Dalin", "Dr.Monyrachana", "", "Dr.Ben Linda", "Dr.Monyrachana"], ["Dr.Nann Vanna", "Dr.Tat Ratcha", "", "Dr.Nann Vanna", "Dr.Tat Ratcha"], ["Dr.KHEAN Dalin", "Dr.Nann Vanna", "", "Dr.Khim Piseth", "Dr.Nann Vanna"], ["Dr.Ben Linda", "Dr.KHEAN Dalin", "", "Dr.KHEAN Dalin", "Dr.Nann Vanna"], ["Dr.Monyrachana", "Dr.Tat Ratcha", "Dr.Ka Seyla(16pm-19pm)", "Dr.Monyrachana", "Dr.Tat Ratcha"], ["Dr.Monyrachana", "Dr.Tat Ratcha", "Dr.Ka Seyla(8am-11am)", "Dr.Monyrachana", "Dr.Tat Ratcha"], ["Dr.Ben Linda", "Dr.KHEAN Dalin", "Dr.Nann Vanna", "Dr.Khim Piseth", "Dr.Nann Vanna"], ["Dr.KHEAN Dalin", "Dr.Tat Ratcha", "", "Dr.Nann Vanna", "Dr.Tat Ratcha"], ["Dr.Ben Linda", "Dr.KHEAN Dalin", "", "Dr.KHEAN Dalin", "Dr.Nann Vanna"], ["Dr.Khim Piseth", "Dr.Tat Ratcha", "", "Dr.Khim Piseth", "Dr.Tat Ratcha"], ["Dr.Ben Linda", "Dr.Phalla Daline", "", "Dr.KHEAN Dalin", "Dr.Phalla Daline"], ["Dr.KHEAN Dalin", "Dr.Nann Vanna", "Dr.Phalla Daline", "Dr.Nann Vanna", "Dr.Tat Ratcha"], ["Dr.Nann Vanna", "Dr.Tat Ratcha", "Dr.Ka Seyla(9AM-12PM)", "Dr.Nann Vanna", "Dr.Tat Ratcha"], ["Dr.Ben Linda", "Dr.KHEAN Dalin", "Dr.Phalla Daline", "Dr.Ben Linda", "Dr.Phalla Daline"], ["Dr.Khim Piseth", "Dr.Tat Ratcha", "", "Dr.Khim Piseth", "Dr.Tat Ratcha"], ["Dr.Nann Vanna", "Dr.Phalla Daline", "", "Dr.KHEAN Dalin", "Dr.Phalla Daline"], ["Dr.Ben Linda", "Dr.KHEAN Dalin", "", "Dr.Ben Linda", ""]]; // [ព្រឹក១, ព្រឹក២, ព្រឹក៣, យប់១, យប់២] ក្នុងមួយថ្ងៃ
+function restoreDecember2026() {
+  if (!requireOwner()) return;
+  if (!dataLoaded) { showToast('⚠ ទិន្នន័យមិនទាន់ផ្ទុកពី Firestore ទេ'); return; }
+  if (!window.confirm('បំពេញខែ ១២ 2026 ឡើងវិញពីរូបថតក្រដាសព្រីន? (បំពេញតែប្រអប់ទទេ មិនជាន់ទិន្នន័យដែលមាន)')) return;
+  var ym = '2026-12';
+  var cols = getColumnsForMonth(ym);
+  var nights = cols.filter(function (c) { return c.type === 'name' && c.label === 'យប់'; });
+  var mornings = cols.filter(function (c) { return c.type === 'name' && c.label === 'ព្រឹក'; });
+  if (nights.length < 2) {
+    var nc = { id: 'SPV_Night2', label: 'យប់', type: 'name' };
+    var ti = cols.findIndex(function (c) { return c.type === 'text'; });
+    if (ti === -1) cols.push(nc); else cols.splice(ti, 0, nc);
+    nights.push(nc);
+  }
+  if (mornings.length < 3) { showToast('⚠ ខែ ១២ មានកាឡោនព្រឹកតិចជាង ៣ — សូមបន្ថែមកាឡោនព្រឹកឲគ្រប់ ៣ សិន'); return; }
+  var targets = [mornings[0], mornings[1], mornings[2], nights[0], nights[1]];
+  var filled = 0;
+  DEC2026_DATA.forEach(function (vals, i) {
+    var date = ym + '-' + pad2(i + 1);
+    var row = null;
+    for (var k = 0; k < STATE.scheduleAll.length; k++) if (STATE.scheduleAll[k].Date === date) { row = STATE.scheduleAll[k]; break; }
+    if (!row) { row = { Date: date }; STATE.scheduleAll.push(row); }
+    vals.forEach(function (v, j) {
+      if (v && !row[targets[j].id]) { row[targets[j].id] = v; filled++; }
+    });
+  });
+  persistRemoteState();
+  STATE.year = 2026; STATE.month = 12;
+  loadSchedule();
+  showToast('✓ បានបំពេញខែ ១២ ឡើងវិញ ' + filled + ' ប្រអប់');
+}
+window.restoreDecember2026 = restoreDecember2026;
 window.showSafetyCopies = function () {
   try {
     var list = JSON.parse(localStorage.getItem('rosterSafetyCopies') || '[]');
@@ -1506,7 +1543,7 @@ function renderSchedule() {
 
   var html = '';
   if (locked) {
-    html += '<div style="background:var(--off-bg);color:#a52323;border-radius:10px;padding:9px 13px;font-size:12.5px;margin-bottom:12px;font-weight:600;">' +
+    html += '<div class="sched-note" style="background:var(--off-bg);color:#a52323;border-radius:10px;padding:9px 13px;font-size:12.5px;margin-bottom:12px;font-weight:600;">' +
       '🔒 ខែនេះបានបញ្ចប់ហើយ និងត្រូវបានចាក់សោ — ចុច "🔓 កែប្រែខែនេះ" ខាងលើដើម្បីអនុញ្ញាតឲ្យកែ</div>';
   }
   html += '<div style="overflow-x:auto;"><table class="sched"><colgroup><col class="datecol">' + cols.map(function () { return '<col class="namecol">'; }).join('') + '</colgroup><thead><tr>' +
@@ -3190,24 +3227,41 @@ function measurePrintNameWidth() {
   var st = document.createElement('style');
   st.textContent = 'body.pm .cell-slot{ width:max-content !important; display:inline-flex !important; white-space:nowrap !important; min-height:0 !important; padding:1px 2px !important; font-size:9.5px !important; line-height:1.15 !important; border:none !important; }' +
     'body.pm .cell-slot > span:first-child, body.pm .cell-slot > div:first-child{ flex:none !important; }' +
-    'body.pm .room-badge{ padding:0 !important; margin-left:4px !important; font-size:8.5px !important; width:44px !important; min-width:44px !important; text-align:center !important; box-sizing:border-box !important; }';
+    'body.pm .room-badge{ padding:0 !important; margin-left:4px !important; font-size:8.5px !important; width:4.8em !important; min-width:4.8em !important; text-align:center !important; box-sizing:border-box !important; }';
   document.head.appendChild(st); document.body.classList.add('pm');
   var mx = 0;
   document.querySelectorAll('table.sched tbody .cell-slot').forEach(function (c) { mx = Math.max(mx, c.getBoundingClientRect().width); });
   document.body.classList.remove('pm'); st.remove();
-  return mx ? Math.ceil(mx + 4 + 8) : 0; // + padding td + ដែនព្រំ
+  return mx ? Math.ceil(mx + 4 + 8) : 0; // ទទឹងនៅ font 9.5px (+ padding td + ដែនព្រំ)
 }
 function printSchedule() {
   askOrientation('🖨️ ព្រីនកាលវិភាគ — ទិសដៅក្រដាស', function (o) {
     var st = document.getElementById('pageOrient');
     if (!st) { st = document.createElement('style'); st.id = 'pageOrient'; document.head.appendChild(st); }
-    var W = measurePrintNameWidth();
+    var W9 = measurePrintNameWidth();
     var N = document.querySelectorAll('table.sched col.namecol').length || 5;
-    var avail = o === 'landscape' ? 1062 : 733;
-    var total = 74 + N * W;
-    var tune = '';
-    if (W > 0 && total < avail) tune = '@media print{ table.sched{ width:' + total + 'px !important; margin:0 auto !important; } col.namecol{ width:' + W + 'px !important; } }';
-    st.textContent = '@page{ size: A4 ' + o + '; margin: 8mm; } ' + tune;
+    var rows = document.querySelectorAll('table.sched tbody tr').length || 31;
+    var MARG = 0.28 * 96; // 0.28 inch គ្រប់គ្រុង
+    var pageW = (o === 'landscape' ? 297 : 210) / 25.4 * 96, pageH = (o === 'landscape' ? 210 : 297) / 25.4 * 96;
+    var availW = pageW - 2 * MARG, availH = pageH - 2 * MARG - 3;
+    var f = 9.5, tune = '';
+    if (W9 > 0) {
+      var fw = 9.5 * availW / (74 + N * W9);              // ពង្រីកតាមទទឹង
+      var labelH = 22;                                      // ចំណងជើងខែ
+      // កម្ពស់ជួរ = (កម្ពស់ទំព័រ - ចំណងជើង - ក្បាលតារាង) / ចំនួនថ្ងៃ
+      var rowH = (availH - labelH - fw * 2.6 - rows * 1.3 - 6) / rows;
+      f = Math.max(7, Math.min(fw, rowH * 0.62, 26));
+      var rowH2 = Math.floor((availH - labelH - f * 2.6 - rows * 1.3 - 6) / rows);
+      var dateW = Math.round(74 * f / 9.5);
+      tune = '@media print{ table.sched{ width:100% !important; height:' + Math.floor(availH - labelH - 4) + 'px !important; margin:0 !important; font-size:' + f.toFixed(2) + 'px !important; }' +
+        ' table.sched thead th{ font-size:' + f.toFixed(2) + 'px !important; padding:' + Math.round(f * 0.25) + 'px 3px !important; }' +
+        ' .cell-slot, table.sched tbody td.date-cell{ font-size:' + f.toFixed(2) + 'px !important; }' +
+        ' table.sched tbody td{ height:' + rowH2 + 'px !important; }' +
+        ' td.date-cell .dow{ font-size:' + (f * 0.85).toFixed(2) + 'px !important; }' +
+        ' col.datecol{ width:' + dateW + 'px !important; }' +
+        ' .month-nav .month-label{ font-size:' + Math.min(16, Math.max(12, f)).toFixed(1) + 'px !important; } }';
+    }
+    st.textContent = '@page{ size: A4 ' + o + '; margin: 0.28in; } ' + tune;
     setTimeout(function () { window.print(); }, 150);
   });
 }
