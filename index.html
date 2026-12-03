@@ -233,6 +233,12 @@
     td.date-cell .dow{ display:inline !important; margin-left:4px; font-size:8px !important; }
     .cell-slot{ min-height:0 !important; padding:1px 2px !important; font-size:9.5px !important; line-height:1.15 !important; border:none !important; }
     table.sched th.grp-start, table.sched td.grp-start{ border-left-width:5px !important; }
+    /* ឈ្មោះ និងបន្ទប់ជិតគ្នា; ជួរឈរឈ្មោះទាំងអស់ទំហំស្មើគ្នា */
+    table.sched{ table-layout:fixed !important; }
+    col.datecol{ width:74px; }
+    .cell-slot{ justify-content:center !important; white-space:nowrap !important; }
+    .cell-slot > span:first-child, .cell-slot > div:first-child{ flex:none !important; }
+    .room-badge{ padding:0 4px !important; margin-left:4px !important; font-size:8.5px !important; min-width:0 !important; }
     tr{ page-break-inside:avoid; }
     table.sched tbody tr.today, table.sched tbody tr.today td{ background:transparent !important; box-shadow:none !important; font-weight:inherit !important; }
     table.sched tbody tr.today td.date-cell{ background:#f7f9fd !important; font-weight:700 !important; }
@@ -1503,7 +1509,7 @@ function renderSchedule() {
     html += '<div style="background:var(--off-bg);color:#a52323;border-radius:10px;padding:9px 13px;font-size:12.5px;margin-bottom:12px;font-weight:600;">' +
       '🔒 ខែនេះបានបញ្ចប់ហើយ និងត្រូវបានចាក់សោ — ចុច "🔓 កែប្រែខែនេះ" ខាងលើដើម្បីអនុញ្ញាតឲ្យកែ</div>';
   }
-  html += '<div style="overflow-x:auto;"><table class="sched"><thead><tr>' +
+  html += '<div style="overflow-x:auto;"><table class="sched"><colgroup><col class="datecol">' + cols.map(function () { return '<col class="namecol">'; }).join('') + '</colgroup><thead><tr>' +
     '<th style="text-align:left;white-space:nowrap;">កាលបរិច្ឆេទ</th>' + headerCells +
     '</tr></thead><tbody>';
 
@@ -3179,11 +3185,29 @@ function askOrientation(title, cb) {
     b.addEventListener('click', function () { closeCellMenu(); if (b.dataset.o !== 'x') cb(b.dataset.o); });
   });
 }
+// វាស់ទទឹងឈ្មោះវែងជាងគេ (រួមបន្ទប់) តាមទំហំអក្សរពេលព្រីន
+function measurePrintNameWidth() {
+  var st = document.createElement('style');
+  st.textContent = 'body.pm .cell-slot{ width:max-content !important; display:inline-flex !important; justify-content:center !important; white-space:nowrap !important; min-height:0 !important; padding:1px 2px !important; font-size:9.5px !important; line-height:1.15 !important; border:none !important; }' +
+    'body.pm .cell-slot > span:first-child, body.pm .cell-slot > div:first-child{ flex:none !important; }' +
+    'body.pm .room-badge{ padding:0 4px !important; margin-left:4px !important; font-size:8.5px !important; min-width:0 !important; }';
+  document.head.appendChild(st); document.body.classList.add('pm');
+  var mx = 0;
+  document.querySelectorAll('table.sched tbody .cell-slot').forEach(function (c) { mx = Math.max(mx, c.getBoundingClientRect().width); });
+  document.body.classList.remove('pm'); st.remove();
+  return mx ? Math.ceil(mx + 4 + 8) : 0; // + padding td + ដែនព្រំ
+}
 function printSchedule() {
   askOrientation('🖨️ ព្រីនកាលវិភាគ — ទិសដៅក្រដាស', function (o) {
     var st = document.getElementById('pageOrient');
     if (!st) { st = document.createElement('style'); st.id = 'pageOrient'; document.head.appendChild(st); }
-    st.textContent = '@page{ size: A4 ' + o + '; margin: 8mm; }';
+    var W = measurePrintNameWidth();
+    var N = document.querySelectorAll('table.sched col.namecol').length || 5;
+    var avail = o === 'landscape' ? 1062 : 733;
+    var total = 74 + N * W;
+    var tune = '';
+    if (W > 0 && total < avail) tune = '@media print{ table.sched{ width:' + total + 'px !important; margin:0 auto !important; } col.namecol{ width:' + W + 'px !important; } }';
+    st.textContent = '@page{ size: A4 ' + o + '; margin: 8mm; } ' + tune;
     setTimeout(function () { window.print(); }, 150);
   });
 }
