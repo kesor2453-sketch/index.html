@@ -280,7 +280,7 @@
           <button type="button" class="today-btn" id="printScheduleBtn" onclick="printSchedule()">🖨️ ព្រីនកាលវិភាគ</button>
           <button type="button" class="today-btn admin-only" id="timeModeBtn" onclick="toggleTimeMode()" title="ចុច ⏰ រួចចុចលើឈ្មោះគ្រូពេទ្យ ដើម្បីដាក់ម៉ោងធ្វើការ">⏰</button>
           <span id="colTools" class="no-print"><button type="button" class="today-btn" onclick="addColumn()" title="បន្ថែមជួរឈរ">+</button> <button type="button" class="today-btn" onclick="toggleHeaderEditMode()" title="កែ/បញ្ចប់កែឈ្មោះជួរឈរ">✎</button></span>
-          <button type="button" class="today-btn admin-only no-print" id="followMonthBtn" onclick="toggleFollowMonth()" title="បើក/បិទ ➕ គ្រូពេទ្យបន្តក្នុងប្រអប់ សម្រាប់ខែនេះ">➕ គ្រូពេទ្យបន្ត៖ មាន</button>
+          <button type="button" class="today-btn admin-only no-print" id="followMonthBtn" onclick="toggleFollowMonth()" title="បើក/បិទ ➕ គ្រូពេទ្យបន្តក្នុងប្រអប់ សម្រាប់ខែនេះ">➕ គ្រូពេទ្យបន្ត៖ គ្មាន</button>
           <span class="no-print" style="white-space:nowrap;"><button type="button" class="today-btn admin-only" id="roomMonthBtn" onclick="toggleRoomsMonth()" title="បើក/បិទបន្ទប់ សម្រាប់ខែនេះ">🚪 ខែនេះ៖ មានបន្ទប់</button> <span id="roomSortCtl"><button type="button" class="today-btn" id="rsAlpha" onclick="setRoomSort('alpha')" title="តម្រៀបតាមអក្សរ A-Z">A-Z</button> <button type="button" class="today-btn" id="rsRoom" onclick="setRoomSort('room')" title="តម្រៀបតាមបន្ទប់ 1 2 3">បន្ទប់១ បន្ទប់២ បន្ទប់៣</button></span></span>
           <button type="button" class="today-btn no-print" id="imgBtn" onclick="downloadScheduleImage()" title="ទាញកាលវិភាគជារូបភាព (PNG) ដើម្បីផ្ញើ Telegram">🖼 រូបភាព</button>
           <button type="button" class="today-btn no-print admin-only" onclick="restoreDecember2026()" title="បំពេញខែ ១២ ឡើងវិញពីរូបថត">♻ ស្តារខែ ១២</button>
@@ -1805,11 +1805,11 @@ function toggleRoomEdit() {
 window.toggleRoomEdit = toggleRoomEdit;
 var KM_NUM = ['០','១','២','៣','៤','៥','៦','៧','៨','៩'];
 function kmNum(n) { return String(n).split('').map(function (d) { return KM_NUM[+d]; }).join(''); }
-function followOn(ym) { // ខែដែលមិនទាន់កំណត់ → យកតាមខែមុនដែលបានកំណត់ចុងក្រោយ (លំនាំដើម មាន)
+function followOn(ym) { // ខែដែលមិនទាន់កំណត់ → យកតាមខែមុនដែលបានកំណត់ចុងក្រោយ (លំនាំដើម គ្មាន — ចុចប៊ូតុងនៅក្បាលតារាងទើបមាន)
   var fm = STATE.followMonths || {};
   if (fm[ym] === true || fm[ym] === false) return fm[ym];
   var prev = Object.keys(fm).filter(function (k) { return k < ym; }).sort().pop();
-  return prev ? fm[prev] !== false : true;
+  return prev ? fm[prev] === true : false;
 }
 function toggleFollowMonth() {
   if (!requireOwner()) return;
