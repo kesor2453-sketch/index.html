@@ -1810,6 +1810,10 @@ function kmNum(n) { return String(n).split('').map(function (d) { return KM_NUM[
 function followOn(ym) { // ខែដែលមិនទាន់កំណត់ → យកតាមខែមុនដែលបានកំណត់ចុងក្រោយ (លំនាំដើម គ្មាន — ចុចប៊ូតុងនៅក្បាលតារាងទើបមាន)
   var fm = STATE.followMonths || {};
   if (fm[ym] === true || fm[ym] === false) return fm[ym];
+  if (ym >= '2027-01') { // ចាប់ពីខែ ១/2027 លំនាំដើម គ្មាន រហូតទាល់តែ admin កែ (តាមខែមុនចាប់ពី 2027-01)
+    var p2 = Object.keys(fm).filter(function (k) { return k >= '2027-01' && k < ym; }).sort().pop();
+    return p2 ? fm[p2] === true : false;
+  }
   var prev = Object.keys(fm).filter(function (k) { return k < ym; }).sort().pop();
   return prev ? fm[prev] === true : false;
 }
@@ -1832,7 +1836,7 @@ function updateFollowUi() {
 function roomsOn(ym) {
   var v = STATE.roomMonths && STATE.roomMonths[ym];
   if (v === true || v === false) return v;
-  return ym >= '2026-11'; // លំនាំដើម៖ មានបន្ទប់ពីខែ 11/2026 ឡើងទៅ
+  return ym >= '2026-11' && ym < '2027-01'; // លំនាំដើម៖ មានបន្ទប់ 11/2026–12/2026 · ចាប់ពី 01/2027 គ្មាន (admin បើកបានតាមខែ)
 }
 function roomViewOn() { return roomSortMode === 'room' && roomsOn(currentScheduleMonthKey()); }
 function toggleRoomsMonth() {
